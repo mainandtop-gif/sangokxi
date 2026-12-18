@@ -10,17 +10,16 @@
 <script type="text/javascript">
 if(!wcs_add) var wcs_add={};
 wcs_add["wa"] = "s_3e02551a98b4";
-if(!_nasa) var _nasa={};
 if(window.wcs){ wcs.inflow(); wcs_do(); }
-// 네이버 전환 보내기 (4 = 신청/예약, 5 = 기타)
-function naverCnv(type){ if(window.wcs){ var n={}; n["cnv"]=wcs.cnv(type,"1"); wcs_do(n); } }
+// 네이버 전환 이벤트 (전환추적 가이드 wcs.trans 방식): lead=신청완료, schedule=예약완료, custom001=전화 클릭
+function naverConv(type){ if(window.wcs){ wcs.trans({type:type}); } }
 </script>
 <!-- (메타 픽셀 등 광고 추적 코드는 필요하면 여기에 넣으세요. fbq 가 있으면 전화·등록 이벤트가 자동 전송됩니다) -->
 <script>
 document.addEventListener('click', function(e){
   var a = e.target.closest && e.target.closest('a[href^="tel:"]');
   if(a && window.fbq) fbq('track', 'Contact', {content_name: '전화상담'});
-  if(a && window.naverCnv) naverCnv('5');  // 전화 클릭 = 네이버 전환(기타)
+  if(a && window.naverConv) naverConv('custom001');  // 전화 클릭
 }, true);
 </script>
   
@@ -944,10 +943,11 @@ input[type=date].form-input::-webkit-calendar-picker-indicator{opacity:.55;curso
         const data=await res.json();
         if(data.success){
           /* 메타 픽셀: 방문예약 접수 성공 = 리드 */
-          if(window.fbq) fbq('track','Lead',{content_name:'관심고객등록', content_category:unitSel.value||''}); if(window.naverCnv) naverCnv('4');  // 관심고객 등록 = 네이버 전환(신청/예약)
+          if(window.fbq) fbq('track','Lead',{content_name:'관심고객등록', content_category:unitSel.value||''}); if(window.naverConv) naverConv('lead');  // 관심고객 등록 = 신청완료
           /* 방문 희망 날짜·시간까지 고른 접수 = 예약(Schedule), 방문 의지 높은 리드 */
           if(window.fbq && visitDate.value && visitTime.value)
             fbq('track','Schedule',{content_name:'관심고객등록', content_category:unitSel.value||''});
+          if(window.naverConv && visitDate.value && visitTime.value) naverConv('schedule');  // 방문예약 = 예약완료
           if(visitDate.value && visitTime.value){
             const d=new Date(visitDate.value+'T00:00:00');
             successMsg.innerHTML =
